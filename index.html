@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Review System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 0 0 10px 10px;
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 28px;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .admin-panel {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .admin-toggle {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn {
+            background-color: #4b6cb7;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover, .admin-toggle:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .login-form {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .login-form h2 {
+            color: #4b6cb7;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .login-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .login-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .login-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .login-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .login-submit {
+            background-color: #4b6cb7;
+            color: white;
+        }
+
+        .login-cancel {
+            background-color: #e0e0e0;
+            color: #555;
+        }
+
+        .grid-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .grid-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr 2fr 0.5fr;
+            background-color: #4b6cb7;
+            color: white;
+            font-weight: 600;
+            padding: 15px 20px;
+        }
+
+        .grid-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr 2fr 0.5fr;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+
+        .grid-row:last-child {
+            border-bottom: none;
+        }
+
+        .grid-row:nth-child(even) {
+            background-color: #f9fafb;
+        }
+
+        .teacher-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .teacher-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: #4b6cb7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        .comments {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.4;
+            max-height: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+        }
+
+        .delete-btn {
+            color: #ff6b6b;
+            cursor: pointer;
+            font-size: 18px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .grid-row:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .form-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-container h2 {
+            color: #4b6cb7;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .range-hint {
+            font-size: 12px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .form-buttons button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn {
+            background-color: #4b6cb7;
+            color: white;
+        }
+
+        .submit-btn:hover {
+            background-color: #3a5999;
+        }
+
+        .cancel-btn {
+            background-color: #e0e0e0;
+            color: #555;
+        }
+
+        .cancel-btn:hover {
+            background-color: #d0d0d0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            margin-top: 40px;
+            border-top: 1px solid #eee;
+        }
+
+        /* Responsive styles */
+        @media (max-width: 1100px) {
+            .grid-header, .grid-row {
+                grid-template-columns: 2fr 1fr 1fr 1fr 1fr 2fr 0.5fr;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .grid-header {
+                display: none;
+            }
+            
+            .grid-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                border-bottom: 2px solid #eee;
+                padding: 20px;
+            }
+            
+            .teacher-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .delete-btn {
+                opacity: 1;
+                margin-top: 10px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .admin-panel {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <h1>TeacherReview</h1>
+                </div>
+                <div class="admin-panel">
+                    <button class="admin-toggle" id="adminToggle">
+                        <i class="fas fa-user-cog"></i> 
+                        <span id="adminToggleText">Admin Login</span>
+                    </button>
+                    <button class="add-btn" id="addReviewBtn">
+                        <i class="fas fa-plus"></i> Add Review
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div id="reviewsContainer">
+            <div class="grid-container">
+                <div class="grid-header">
+                    <div>Teacher</div>
+                    <div>Attendance</div>
+                    <div>Initial Marks</div>
+                    <div>Final Marks</div>
+                    <div>Overall</div>
+                    <div>Comments</div>
+                    <div>Action</div>
+                </div>
+                <div id="reviewsList">
+                    <!-- Reviews will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="form-container" id="reviewForm" style="display: none;">
+            <h2><i class="fas fa-plus-circle"></i> Add New Review</h2>
+            
+            <form id="teacherReviewForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="teacherName">Teacher Name</label>
+                        <input
+                            type="text"
+                            id="teacherName"
+                            name="teacher"
+                            required
+                            placeholder="Enter teacher's name"
+                        />
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input
+                            type="text"
+                            id="subject"
+                            name="subject"
+                            required
+                            placeholder="Enter subject name"
+                        />
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="attendance">Attendance Policy Rating (0.1-10)</label>
+                        <input
+                            type="number"
+                            id="attendance"
+                            name="attendance"
+                            min="0.1"
+                            max="10"
+                            step="0.1"
+                            required
+                            placeholder="Rate from 0.1 to 10"
+                        />
+                        <div class="range-hint">Rate between 0.1 (worst) and 10 (best)</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="initialMarks">Initial Marks Rating (0.1-10)</label>
+                        <input
+                            type="number"
+                            id="initialMarks"
+                            name="initialMarks"
+                            min="0.1"
+                            max="10"
+                            step="0.1"
+                            required
+                            placeholder="Rate from 0.1 to 10"
+                        />
+                        <div class="range-hint">Rate between 0.1 (worst) and 10 (best)</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="finalMarks">Final Marks Rating (0.1-10)</label>
+                        <input
+                            type="number"
+                            id="finalMarks"
+                            name="finalMarks"
+                            min="0.1"
+                            max="10"
+                            step="0.1"
+                            required
+                            placeholder="Rate from 0.1 to 10"
+                        />
+                        <div class="range-hint">Rate between 0.1 (worst) and 10 (best)</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="overall">Overall Rating (0.1-10)</label>
+                        <input
+                            type="number"
+                            id="overall"
+                            name="overall"
+                            min="0.1"
+                            max="10"
+                            step="0.1"
+                            required
+                            placeholder="Rate from 0.1 to 10"
+                        />
+                        <div class="range-hint">Rate between 0.1 (worst) and 10 (best)</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="comments">Additional Comments</label>
+                    <textarea
+                        id="comments"
+                        name="comments"
+                        placeholder="Share your experience with this teacher..."
+                        required
+                    ></textarea>
+                </div>
+                
+                <div class="form-buttons">
+                    <button type="button" class="cancel-btn" id="cancelFormBtn">
+                        Cancel
+                    </button>
+                    <button type="submit" class="submit-btn">
+                        Submit Review
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div id="loginModal" class="login-modal" style="display: none;">
+            <div class="login-form">
+                <h2>Admin Login</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            required
+                            placeholder="Enter username"
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            required
+                            placeholder="Enter password"
+                        />
+                    </div>
+                    <div class="login-buttons">
+                        <button type="button" class="login-cancel" id="cancelLoginBtn">
+                            Cancel
+                        </button>
+                        <button type="submit" class="login-submit">
+                            Login
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <footer>
+            <p>TeacherReview &copy; 2023. A platform for students to share their experiences.</p>
+            <p>Admin Mode: <span id="adminStatus">INACTIVE</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Global variables
+        let reviews = [];
+        let isAdmin = false;
+
+        // DOM elements
+        const reviewsContainer = document.getElementById('reviewsContainer');
+        const reviewsList = document.getElementById('reviewsList');
+        const reviewForm = document.getElementById('reviewForm');
+        const teacherReviewForm = document.getElementById('teacherReviewForm');
+        const addReviewBtn = document.getElementById('addReviewBtn');
+        const cancelFormBtn = document.getElementById('cancelFormBtn');
+        const adminToggle = document.getElementById('adminToggle');
+        const adminToggleText = document.getElementById('adminToggleText');
+        const adminStatus = document.getElementById('adminStatus');
+        const loginModal = document.getElementById('loginModal');
+        const loginForm = document.getElementById('loginForm');
+        const cancelLoginBtn = document.getElementById('cancelLoginBtn');
+
+        // Sample initial data
+        const sampleReviews = [
+            {
+                id: 1,
+                teacher: 'Dr. John Doe',
+                subject: 'Data Structures',
+                attendance: 8.5,
+                initialMarks: 7.2,
+                finalMarks: 9.7,
+                overall: 8.5,
+                comments: 'Excellent teacher with deep knowledge of the subject. His lectures are engaging and he is always willing to help students.'
+            },
+            {
+                id: 2,
+                teacher: 'Prof. Alice Smith',
+                subject: 'Calculus',
+                attendance: 6.8,
+                initialMarks: 8.5,
+                finalMarks: 7.0,
+                overall: 7.4,
+                comments: 'Good explanations but strict attendance policy. Her exams are challenging but fair.'
+            },
+            {
+                id: 3,
+                teacher: 'Dr. Robert Johnson',
+                subject: 'Machine Learning',
+                attendance: 9.8,
+                initialMarks: 8.0,
+                finalMarks: 9.2,
+                overall: 9.0,
+                comments: 'Makes complex topics easy to understand. His real-world examples help in understanding difficult concepts.'
+            }
+        ];
+
+        // Initialize the application
+        function init() {
+            loadReviews();
+            setupEventListeners();
+            renderReviews();
+        }
+
+        // Load reviews from localStorage or use sample data
+        function loadReviews() {
+            const savedReviews = localStorage.getItem('teacherReviews');
+            const adminStatus = localStorage.getItem('isAdmin') === 'true';
+            
+            if (savedReviews) {
+                reviews = JSON.parse(savedReviews);
+            } else {
+                reviews = sampleReviews;
+                localStorage.setItem('teacherReviews', JSON.stringify(sampleReviews));
+            }
+            
+            isAdmin = adminStatus;
+            updateAdminUI();
+        }
+
+        // Save reviews to localStorage
+        function saveReviews() {
+            localStorage.setItem('teacherReviews', JSON.stringify(reviews));
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            addReviewBtn.addEventListener('click', () => {
+                reviewsContainer.style.display = 'none';
+                reviewForm.style.display = 'block';
+            });
+
+            cancelFormBtn.addEventListener('click', () => {
+                reviewForm.style.display = 'none';
+                reviewsContainer.style.display = 'block';
+                teacherReviewForm.reset();
+            });
+
+            teacherReviewForm.addEventListener('submit', handleSubmit);
+
+            adminToggle.addEventListener('click', () => {
+                if (isAdmin) {
+                    handleLogout();
+                } else {
+                    loginModal.style.display = 'flex';
+                }
+            });
+
+            loginForm.addEventListener('submit', handleLogin);
+            cancelLoginBtn.addEventListener('click', () => {
+                loginModal.style.display = 'none';
+            });
+        }
+
+        // Handle form submission
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(teacherReviewForm);
+            const newReview = {
+                id: reviews.length > 0 ? Math.max(...reviews.map(r => r.id)) + 1 : 1,
+                teacher: formData.get('teacher'),
+                subject: formData.get('subject'),
+                attendance: parseFloat(formData.get('attendance')),
+                initialMarks: parseFloat(formData.get('initialMarks')),
+                finalMarks: parseFloat(formData.get('finalMarks')),
+                overall: parseFloat(formData.get('overall')),
+                comments: formData.get('comments')
+            };
+            
+            // Validate ratings
+            const ratings = ['attendance', 'initialMarks', 'finalMarks', 'overall'];
+            for (let rating of ratings) {
+                const value = newReview[rating];
+                if (isNaN(value) || value < 0.1 || value > 10) {
+                    alert(`Please enter a valid ${rating.replace(/([A-Z])/g, ' $1')} between 0.1 and 10`);
+                    return;
+                }
+            }
+            
+            // In a real app, this would send data to the backend
+            reviews.push(newReview);
+            saveReviews();
+            renderReviews();
+            
+            reviewForm.style.display = 'none';
+            reviewsContainer.style.display = 'block';
+            teacherReviewForm.reset();
+            
+            alert('Review submitted successfully!');
+        }
+
+        // Handle login
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(loginForm);
+            const username = formData.get('username');
+            const password = formData.get('password');
+            
+            if (username === 'Rafay' && password === '03219400746') {
+                isAdmin = true;
+                localStorage.setItem('isAdmin', 'true');
+                updateAdminUI();
+                loginModal.style.display = 'none';
+                loginForm.reset();
+                alert('Admin access granted!');
+            } else {
+                alert('Invalid username or password');
+            }
+        }
+
+        // Handle logout
+        function handleLogout() {
+            isAdmin = false;
+            localStorage.setItem('isAdmin', 'false');
+            updateAdminUI();
+            alert('Admin access revoked');
+        }
+
+        // Update admin UI elements
+        function updateAdminUI() {
+            if (isAdmin) {
+                adminToggleText.textContent = 'Logout';
+                adminStatus.textContent = 'ACTIVE';
+                adminStatus.style.color = '#4b6cb7';
+                adminToggle.style.backgroundColor = '#4b6cb7';
+            } else {
+                adminToggleText.textContent = 'Admin Login';
+                adminStatus.textContent = 'INACTIVE';
+                adminStatus.style.color = '#777';
+                adminToggle.style.backgroundColor = '#ff6b6b';
+            }
+            renderReviews();
+        }
+
+        // Handle delete
+        function handleDelete(id) {
+            if (window.confirm('Are you sure you want to delete this review?')) {
+                reviews = reviews.filter(review => review.id !== id);
+                saveReviews();
+                renderReviews();
+            }
+        }
+
+        // Render reviews to the page
+        function renderReviews() {
+            reviewsList.innerHTML = '';
+            
+            if (reviews.length === 0) {
+                reviewsList.innerHTML = `
+                    <div class="grid-row">
+                        <div colspan="7" style="text-align: center; padding: 20px;">
+                            No reviews yet. Be the first to add one!
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            reviews.forEach(review => {
+                const reviewElement = document.createElement('div');
+                reviewElement.className = 'grid-row';
+                reviewElement.innerHTML = `
+                    <div class="teacher-info">
+                        <div class="teacher-avatar">
+                            ${review.teacher.split(' ').map(name => name[0]).join('')}
+                        </div>
+                        <div>
+                            <div class="teacher-name">${review.teacher}</div>
+                            <div class="teacher-subject">${review.subject}</div>
+                        </div>
+                    </div>
+                    <div class="rating">
+                        <i class="fas fa-star"></i> ${review.attendance}
+                    </div>
+                    <div class="rating">
+                        <i class="fas fa-star"></i> ${review.initialMarks}
+                    </div>
+                    <div class="rating">
+                        <i class="fas fa-star"></i> ${review.finalMarks}
+                    </div>
+                    <div class="rating">
+                        <i class="fas fa-star"></i> ${review.overall}
+                    </div>
+                    <div class="comments">
+                        ${review.comments}
+                    </div>
+                    <div class="actions">
+                        ${isAdmin ? `
+                            <i class="fas fa-trash delete-btn" onclick="handleDelete(${review.id})" title="Delete Review"></i>
+                        ` : ''}
+                    </div>
+                `;
+                reviewsList.appendChild(reviewElement);
+            });
+        }
+
+        // Initialize the app when the page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
